@@ -54,7 +54,7 @@ VS Code: set `monkeyC.developerKeyPath` to your key, then use the launch configs
 
 ## Project status
 
-Compiled for `fr265` with Connect IQ SDK 9.3.1 at strict type checking, and run in the FR265 simulator (`docs/simulator-fr265.png`). **Not yet tried on a physical watch.**
+Compiled for `fr265` with Connect IQ SDK 9.3.1 at strict type checking, and run in the FR265 simulator (`docs/simulator-fr265.png`). On a physical FR265, the full face, heart rate and weather work. The small labels were hard to read there, so they are now larger and brighter; **that change still needs checking on the watch (TC-011).**
 
 ## Test Cases
 
@@ -94,3 +94,7 @@ Compiled for `fr265` with Connect IQ SDK 9.3.1 at strict type checking, and run 
   - **Setup:** Face running in the simulator
   - **Steps:** 1. Simulation > Activity Monitoring > Set Activity Monitor Info. 2. Set Recovery Time to 0 and Apply. 3. Set it to 18 and Apply.
   - **Expected:** `0H READY` in green, then `18H LEFT` in amber
+- [ ] **TC-011 — Label readability on the watch** (added 2026-12-26, fix/first-compile)
+  - **Setup:** Latest `bin\MinimalRings.prg` on a physical FR265
+  - **Steps:** 1. Read every label at arm's length indoors. 2. Repeat in daylight. 3. Lower your wrist with always-on display enabled.
+  - **Expected:** STEPS, ACTIVE, BODY, LIVE HEART RATE, RECOVERY TIME and the footer are all readable, nothing overlaps, and the always-on background is black

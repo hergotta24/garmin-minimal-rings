@@ -18,7 +18,8 @@ class MinimalRingsView extends WatchUi.WatchFace {
     private const GREEN = 0x83BF72;
     private const CYAN = 0x67B9BD;
     private const RED = 0xE4675C;
-    private const DIM = 0x65402F;
+    // Label brown: 7.7:1 contrast on the background, bright enough to read outdoors.
+    private const LABEL = 0xC4977A;
     private const FAINT = 0x281913;
 
     private const LEFT = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -33,6 +34,7 @@ class MinimalRingsView extends WatchUi.WatchFace {
     private var _largeFont as FontResource;
     private var _textFont as FontResource;
     private var _labelFont as FontResource;
+    private var _smallFont as FontResource;
 
     function initialize() {
         WatchFace.initialize();
@@ -40,6 +42,7 @@ class MinimalRingsView extends WatchUi.WatchFace {
         _largeFont = WatchUi.loadResource(Rez.Fonts.LargeFont) as FontResource;
         _textFont = WatchUi.loadResource(Rez.Fonts.TextFont) as FontResource;
         _labelFont = WatchUi.loadResource(Rez.Fonts.LabelFont) as FontResource;
+        _smallFont = WatchUi.loadResource(Rez.Fonts.SmallFont) as FontResource;
     }
 
     function onEnterSleep() as Void {
@@ -80,7 +83,7 @@ class MinimalRingsView extends WatchUi.WatchFace {
         _drawGauge(dc, 208, 286, activeProgress, GREEN, Metrics.percentText(activeProgress), "ACTIVE");
         _drawGauge(dc, 304, 286, Metrics.ratio(bodyBattery, 100), CYAN, Metrics.numberText(bodyBattery), "BODY");
         _drawRecovery(dc, activity.timeToRecovery);
-        _drawText(dc, cx, 393, _labelFont, DIM, "// DAILY OVERVIEW", CENTER);
+        _drawText(dc, cx, 388, _smallFont, LABEL, "// DAILY OVERVIEW", CENTER);
     }
 
     private function _drawText(dc as Dc, x as Number, y as Number, font as FontResource, color as Number,
@@ -118,7 +121,7 @@ class MinimalRingsView extends WatchUi.WatchFace {
         var left = LEFT_EDGE + shift;
         var right = RIGHT_EDGE + shift;
 
-        _drawText(dc, left, 143, _textFont, DIM, weather, LEFT);
+        _drawText(dc, left, 143, _textFont, LABEL, weather, LEFT);
         _drawText(dc, right, 143, _textFont, CREAM, battery, RIGHT);
         dc.setColor(FAINT, Graphics.COLOR_TRANSPARENT);
         dc.drawLine(left + dc.getTextWidthInPixels(weather, _textFont) + 12, 143,
@@ -128,10 +131,10 @@ class MinimalRingsView extends WatchUi.WatchFace {
     private function _drawHeartRate(dc as Dc, cx as Number, heartRate as Number?) as Void {
         var value = Metrics.numberText(heartRate);
         _drawPixelHeart(dc, 72, 183);
-        _drawText(dc, 106, 195, _largeFont, CREAM, value, LEFT);
-        _drawText(dc, 111 + dc.getTextWidthInPixels(value, _largeFont), 201, _labelFont, ORANGE, "BPM", LEFT);
-        _drawWaveform(dc, 201, 199, heartRate != null);
-        _drawText(dc, cx, 234, _labelFont, DIM, "LIVE HEART RATE", CENTER);
+        _drawText(dc, 104, 195, _largeFont, CREAM, value, LEFT);
+        _drawText(dc, 109 + dc.getTextWidthInPixels(value, _largeFont), 201, _smallFont, ORANGE, "BPM", LEFT);
+        _drawWaveform(dc, 205, 199, heartRate != null);
+        _drawText(dc, cx, 238, _labelFont, LABEL, "LIVE HEART RATE", CENTER);
     }
 
     private function _drawPixelHeart(dc as Dc, x as Number, y as Number) as Void {
@@ -178,24 +181,24 @@ class MinimalRingsView extends WatchUi.WatchFace {
         }
         dc.setPenWidth(1);
         _drawText(dc, cx, cy, _textFont, CREAM, value, CENTER);
-        _drawText(dc, cx, cy + 41, _labelFont, DIM, label, CENTER);
+        _drawText(dc, cx, cy + 43, _labelFont, LABEL, label, CENTER);
     }
 
     //! Spans the divider's full width: icon and title on the left, hours and status on the right.
     private function _drawRecovery(dc as Dc, hours as Number?) as Void {
-        var left = 91;
-        var right = 325;
-        var y = 368;
+        var left = 84;
+        var right = 332;
+        var y = 365;
         dc.setColor(FAINT, Graphics.COLOR_TRANSPARENT);
         dc.drawLine(left, 347, right, 347);
 
         _drawRecoveryIcon(dc, left + 9, y);
-        _drawText(dc, left + 28, y, _labelFont, DIM, "RECOVERY TIME", LEFT);
+        _drawText(dc, left + 24, y, _smallFont, LABEL, "RECOVERY TIME", LEFT);
 
         var status = Metrics.recoveryStatus(hours);
         if (status.length() > 0) {
-            _drawText(dc, right, y, _labelFont, hours == 0 ? GREEN : AMBER, status, RIGHT);
-            right -= dc.getTextWidthInPixels(status, _labelFont) + 8;
+            _drawText(dc, right, y, _smallFont, hours == 0 ? GREEN : AMBER, status, RIGHT);
+            right -= dc.getTextWidthInPixels(status, _smallFont) + 6;
         }
         _drawText(dc, right, y, _textFont, CREAM, Metrics.recoveryText(hours), RIGHT);
     }

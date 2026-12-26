@@ -14,8 +14,10 @@ DIGITS = "0123456789"
 FONTS = {
     "time": (76, DIGITS + ":"),
     "large": (32, DIGITS + "-"),
-    "text": (18, " " + DIGITS + CAPS + "-%°•"),
-    "label": (14, " " + CAPS + "/"),
+    "text": (20, " " + DIGITS + CAPS + "-%°•"),
+    "label": (19, " " + CAPS),
+    # The two bottom rows sit where the round screen narrows, so they get a smaller label.
+    "small": (17, " " + CAPS + "/"),
 }
 
 
