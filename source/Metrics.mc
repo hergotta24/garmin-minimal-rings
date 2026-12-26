@@ -100,19 +100,15 @@ module Metrics {
         }
     }
 
-    //! Accepts only a real 0-100 score from the manual setting; anything else is "no score".
-    function validSleepScore(setting as Object?) as Number? {
-        if (setting instanceof Number && setting >= 0 && setting <= 100) {
-            return setting;
-        }
-        return null;
+    function recoveryText(hours as Number?) as String {
+        return hours == null ? MISSING : hours.format("%d") + "H";
     }
 
-    function sleepRating(score as Number?) as String {
-        if (score == null) { return ""; }
-        if (score >= 90) { return "EXCELLENT"; }
-        if (score >= 80) { return "GOOD"; }
-        if (score >= 60) { return "FAIR"; }
-        return "LOW";
+    //! Unknown recovery has no status, so missing data never reads as READY.
+    function recoveryStatus(hours as Number?) as String {
+        if (hours == null) {
+            return "";
+        }
+        return hours <= 0 ? "READY" : "LEFT";
     }
 }

@@ -1,5 +1,3 @@
 <strings>
     <string id="AppName">Minimal Rings</string>
-    <string id="SleepScoreTitle">Sleep score (manual fallback)</string>
-    <string id="SleepScorePrompt">Use -1 when unavailable</string>
 </strings>

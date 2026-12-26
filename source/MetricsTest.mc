@@ -60,13 +60,24 @@ function conditionLabels(logger as Test.Logger) as Boolean {
 }
 
 (:test)
-function sleepScoreIsNeverInvented(logger as Test.Logger) as Boolean {
-    Test.assert(Metrics.validSleepScore(-1) == null);
-    Test.assert(Metrics.validSleepScore(101) == null);
-    Test.assert(Metrics.validSleepScore(null) == null);
-    Test.assert(Metrics.validSleepScore("82") == null);
-    Test.assertEqual("", Metrics.sleepRating(null));
-    Test.assertEqual(82, Metrics.validSleepScore(82) as Number);
-    Test.assertEqual("GOOD", Metrics.sleepRating(82));
+function recoveryIsUnknownWhenNull(logger as Test.Logger) as Boolean {
+    Test.assertEqual("--", Metrics.recoveryText(null));
+    Test.assertEqual("", Metrics.recoveryStatus(null));
+    return true;
+}
+
+(:test)
+function recoveryIsReadyAtZero(logger as Test.Logger) as Boolean {
+    Test.assertEqual("0H", Metrics.recoveryText(0));
+    Test.assertEqual("READY", Metrics.recoveryStatus(0));
+    return true;
+}
+
+(:test)
+function recoveryShowsHoursLeft(logger as Test.Logger) as Boolean {
+    Test.assertEqual("1H", Metrics.recoveryText(1));
+    Test.assertEqual("LEFT", Metrics.recoveryStatus(1));
+    Test.assertEqual("96H", Metrics.recoveryText(96));
+    Test.assertEqual("LEFT", Metrics.recoveryStatus(96));
     return true;
 }

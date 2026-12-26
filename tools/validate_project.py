@@ -14,8 +14,6 @@ required = [
     "source/Metrics.mc",
     "source/MetricsTest.mc",
     "resources/strings/strings.xml",
-    "resources/settings/properties.xml",
-    "resources/settings/settings.xml",
     "resources/drawables/drawables.xml",
     "resources/drawables/launcher_icon.svg",
 ]
@@ -26,8 +24,7 @@ for rel in required:
     if not path.is_file():
         errors.append(f"missing {rel}")
 
-for rel in ["manifest.xml", "resources/strings/strings.xml", "resources/settings/properties.xml",
-            "resources/settings/settings.xml", "resources/drawables/drawables.xml",
+for rel in ["manifest.xml", "resources/strings/strings.xml", "resources/drawables/drawables.xml",
             "resources/drawables/launcher_icon.svg"]:
     try:
         ET.parse(ROOT / rel)
@@ -53,11 +50,11 @@ checks = {
     "heart rate": "currentHeartRate" in view and "_drawWaveform" in view,
     "battery percentage": "getSystemStats().battery" in view,
     "weather": "getCurrentConditions" in view,
-    "sleep score": '"SLEEP SCORE"' in view,
+    "recovery time": "activity.timeToRecovery" in view and '"RECOVERY TIME"' in view,
     "empty ring draws no arc": "else if (sweep > 0)" in view and "ARC_CLOCKWISE, 90" in view,
     "temperature follows unit setting": "temperatureUnits" in view and "UNIT_STATUTE" in metrics,
-    "sleep score is manual only": 'Properties.getValue("SleepScore")' in view
-        and not re.search(r"COMPLICATION_TYPE_SLEEP_SCORE|import Toybox\.Complications", view + metrics),
+    "no sleep score left behind": not re.search(r"sleep.?(score|rating)", view + metrics + app, re.I)
+        and not (ROOT / "resources/settings").exists(),
     "no legacy getProperty": ".getProperty(" not in view + app,
     "always-on background is true black": "_lowPower ? Graphics.COLOR_BLACK : BG" in view,
     "always-on mode": "onEnterSleep" in view and "_lowPower" in view,
@@ -89,4 +86,4 @@ if errors:
         print(f"- {error}")
     sys.exit(1)
 
-print(f"PASS: {len(required)} required files, 6 XML documents, {len(checks)} feature checks")
+print(f"PASS: {len(required)} required files, 4 XML documents, {len(checks)} feature checks")

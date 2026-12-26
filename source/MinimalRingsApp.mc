@@ -16,8 +16,4 @@ class MinimalRingsApp extends Application.AppBase {
     function getInitialView() as [Views] or [Views, InputDelegates] {
         return [new MinimalRingsView()];
     }
-
-    function onSettingsChanged() as Void {
-        WatchUi.requestUpdate();
-    }
 }

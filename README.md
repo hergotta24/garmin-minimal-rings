@@ -10,13 +10,13 @@ A minimal, warm-toned Connect IQ watch face based on the approved concept for th
 - Battery percentage
 - Current heart rate and pixel waveform
 - Small progress rings for steps, weekly active minutes, and Body Battery
-- Dedicated sleep-score row
+- Full-width recovery-time row
 - Reduced always-on display with minute-based pixel shifting
 - AMOLED-first black background and restrained palette
 
-## Sleep score limitation
+## Recovery time
 
-Garmin documents `COMPLICATION_TYPE_SLEEP_SCORE` at Connect IQ API 6.0.2. The Forerunner 265 is listed at API 5.2, so this project cannot safely read that complication directly. The initial build exposes a manual `SleepScore` setting and displays `--` by default. We will replace the fallback if physical-device testing reveals a supported source.
+The footer shows `ActivityMonitor.Info.timeToRecovery`, the hours until you are recovered from your last activity. `0H READY` means recovered, `18H LEFT` means 18 hours to go, and `--` means the watch has no value. It replaces the original footer in `docs/approved-concept.png`, because the FR265 does not offer that value to watch faces.
 
 ## Build on Windows
 
@@ -74,10 +74,6 @@ Compiled for `fr265` with Connect IQ SDK 9.3.1 at strict type checking, and run 
   - **Setup:** Face running in the simulator
   - **Steps:** 1. Set clear weather at 18 °C with statute units. 2. Switch to metric. 3. Remove the weather data.
   - **Expected:** `64°  CLEAR`, then `18°  CLEAR`, then `--°`
-- [ ] **TC-005 — Sleep score stays honest** (added 2026-12-26, fix/first-compile)
-  - **Setup:** Face running in the simulator
-  - **Steps:** 1. Leave `SleepScore` at -1. 2. Set it to 82.
-  - **Expected:** `--` with no rating, then `82 GOOD`
 - [ ] **TC-006 — Always-on display** (added 2026-12-26, fix/first-compile)
   - **Setup:** Face running in the simulator
   - **Steps:** 1. Settings > Display Mode > Always-On. 2. File > View Screen Heat Map > Start. 3. When it finishes, switch back to High Power.
@@ -85,7 +81,7 @@ Compiled for `fr265` with Connect IQ SDK 9.3.1 at strict type checking, and run 
 - [ ] **TC-007 — Unit tests** (added 2026-12-26, fix/first-compile)
   - **Setup:** Same as TC-002
   - **Steps:** 1. `powershell -ExecutionPolicy Bypass -File tools\build.ps1 -Key <key.der> -Test`
-  - **Expected:** `PASSED (passed=7, failed=0, errors=0)`
+  - **Expected:** `PASSED (passed=9, failed=0, errors=0)`
 - [ ] **TC-008 — Heart rate and its fallback** (added 2026-12-26, fix/first-compile)
   - **Setup:** Face running in the simulator
   - **Steps:** 1. Look before starting any data. 2. Simulation > Activity Data, press play.
@@ -94,3 +90,7 @@ Compiled for `fr265` with Connect IQ SDK 9.3.1 at strict type checking, and run 
   - **Setup:** Watch connected by USB
   - **Steps:** 1. Copy `bin\MinimalRings.prg` to `GARMIN\Apps`. 2. Pick the face on the watch. 3. Compare each metric with the watch's own glances. 4. Lower your wrist with always-on display enabled.
   - **Expected:** Metrics match, small labels are readable, and the reduced face shows without the screen shutting off
+- [ ] **TC-010 — Recovery time** (added 2026-12-26, fix/first-compile)
+  - **Setup:** Face running in the simulator
+  - **Steps:** 1. Simulation > Activity Monitoring > Set Activity Monitor Info. 2. Set Recovery Time to 0 and Apply. 3. Set it to 18 and Apply.
+  - **Expected:** `0H READY` in green, then `18H LEFT` in amber

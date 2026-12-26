@@ -1,6 +1,5 @@
 import Toybox.Activity;
 import Toybox.ActivityMonitor;
-import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.SensorHistory;
@@ -80,7 +79,7 @@ class MinimalRingsView extends WatchUi.WatchFace {
         _drawGauge(dc, 112, 286, stepsProgress, ORANGE, Metrics.percentText(stepsProgress), "STEPS");
         _drawGauge(dc, 208, 286, activeProgress, GREEN, Metrics.percentText(activeProgress), "ACTIVE");
         _drawGauge(dc, 304, 286, Metrics.ratio(bodyBattery, 100), CYAN, Metrics.numberText(bodyBattery), "BODY");
-        _drawSleepScore(dc, cx);
+        _drawRecovery(dc, activity.timeToRecovery);
         _drawText(dc, cx, 393, _labelFont, DIM, "// DAILY OVERVIEW", CENTER);
     }
 
@@ -182,37 +181,32 @@ class MinimalRingsView extends WatchUi.WatchFace {
         _drawText(dc, cx, cy + 41, _labelFont, DIM, label, CENTER);
     }
 
-    private function _drawSleepScore(dc as Dc, cx as Number) as Void {
+    //! Spans the divider's full width: icon and title on the left, hours and status on the right.
+    private function _drawRecovery(dc as Dc, hours as Number?) as Void {
+        var left = 91;
+        var right = 325;
+        var y = 368;
         dc.setColor(FAINT, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(91, 347, 325, 347);
+        dc.drawLine(left, 347, right, 347);
 
-        // Manual setting only: the sleep-score complication needs API 6.0.2, above the FR265's 5.2.
-        var score = Metrics.validSleepScore(Application.Properties.getValue("SleepScore"));
-        var title = "SLEEP SCORE";
-        var value = Metrics.numberText(score);
-        var rating = Metrics.sleepRating(score);
+        _drawRecoveryIcon(dc, left + 9, y);
+        _drawText(dc, left + 28, y, _labelFont, DIM, "RECOVERY TIME", LEFT);
 
-        // Centre the whole row, because the rating's length varies and the round screen is narrow here.
-        var gap = 8;
-        var moonWidth = 20;
-        var titleWidth = dc.getTextWidthInPixels(title, _labelFont);
-        var valueWidth = dc.getTextWidthInPixels(value, _textFont);
-        var ratingWidth = rating.length() == 0 ? 0 : gap + dc.getTextWidthInPixels(rating, _labelFont);
-        var x = cx - (moonWidth + gap + titleWidth + gap + valueWidth + ratingWidth) / 2;
-
-        _drawMoon(dc, x + moonWidth / 2, 368);
-        x += moonWidth + gap;
-        _drawText(dc, x, 368, _labelFont, DIM, title, LEFT);
-        x += titleWidth + gap;
-        _drawText(dc, x, 368, _textFont, CREAM, value, LEFT);
-        _drawText(dc, x + valueWidth + gap, 368, _labelFont, GREEN, rating, LEFT);
+        var status = Metrics.recoveryStatus(hours);
+        if (status.length() > 0) {
+            _drawText(dc, right, y, _labelFont, hours == 0 ? GREEN : AMBER, status, RIGHT);
+            right -= dc.getTextWidthInPixels(status, _labelFont) + 8;
+        }
+        _drawText(dc, right, y, _textFont, CREAM, Metrics.recoveryText(hours), RIGHT);
     }
 
-    private function _drawMoon(dc as Dc, cx as Number, cy as Number) as Void {
+    //! A single arrow looping back to the top.
+    private function _drawRecoveryIcon(dc as Dc, cx as Number, cy as Number) as Void {
         dc.setColor(AMBER, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx, cy, 10);
-        dc.setColor(BG, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx + 5, cy - 4, 9);
+        dc.setPenWidth(2);
+        dc.drawArc(cx, cy, 8, Graphics.ARC_CLOCKWISE, 40, 90);
+        dc.setPenWidth(1);
+        dc.fillPolygon([[cx - 1, cy - 13], [cx - 1, cy - 3], [cx + 5, cy - 8]]);
     }
 
     private function _activeMinutesProgress(info as ActivityMonitor.Info) as Float? {

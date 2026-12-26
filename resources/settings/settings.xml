@@ -1,5 +1,0 @@
-<settings>
-    <setting propertyKey="@Properties.SleepScore" title="@Strings.SleepScoreTitle" prompt="@Strings.SleepScorePrompt">
-        <settingConfig type="numeric" min="-1" max="100" />
-    </setting>
-</settings>
