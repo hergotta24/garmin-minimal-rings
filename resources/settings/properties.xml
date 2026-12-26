@@ -1,0 +1,4 @@
+<properties>
+    <!-- FR265 cannot expose the CIQ 6.0.2 sleep-score complication directly. -->
+    <property id="SleepScore" type="number">-1</property>
+</properties>
