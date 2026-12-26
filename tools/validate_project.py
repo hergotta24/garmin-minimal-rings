@@ -11,6 +11,7 @@ required = [
     "monkey.jungle",
     "source/MinimalRingsApp.mc",
     "source/MinimalRingsView.mc",
+    "source/BodyBatteryHistory.mc",
     "source/BodyBatteryLevel.mc",
     "source/BodyBatteryLevelTest.mc",
     "source/Metrics.mc",
@@ -35,6 +36,7 @@ for rel in ["manifest.xml", "resources/strings/strings.xml", "resources/drawable
 
 manifest = (ROOT / "manifest.xml").read_text(encoding="utf-8")
 view = (ROOT / "source/MinimalRingsView.mc").read_text(encoding="utf-8")
+history = (ROOT / "source/BodyBatteryHistory.mc").read_text(encoding="utf-8")
 metrics = (ROOT / "source/Metrics.mc").read_text(encoding="utf-8")
 app = (ROOT / "source/MinimalRingsApp.mc").read_text(encoding="utf-8")
 
@@ -48,7 +50,7 @@ checks = {
     "watch-face view": "extends WatchUi.WatchFace" in view,
     "steps ring": "activity.steps" in view and '"STEPS"' in view,
     "active ring": "activeMinutesWeek" in view and '"ACTIVE"' in view,
-    "body battery ring": "getBodyBatteryHistory" in view and '"BODY"' in view,
+    "body battery ring": "getBodyBatteryHistory" in history and ":period => BodyBatteryLevel.MAX_READINGS" in history and '"BODY"' in view,
     "heart rate": "currentHeartRate" in view and "_drawWaveform" in view,
     "battery percentage": "getSystemStats().battery" in view,
     "weather": "getCurrentConditions" in view,

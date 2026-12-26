@@ -2,7 +2,6 @@ import Toybox.Activity;
 import Toybox.ActivityMonitor;
 import Toybox.Graphics;
 import Toybox.Lang;
-import Toybox.SensorHistory;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -77,7 +76,7 @@ class MinimalRingsView extends WatchUi.WatchFace {
         var activity = ActivityMonitor.getInfo();
         var stepsProgress = Metrics.ratio(activity.steps, activity.stepGoal);
         var activeProgress = _activeMinutesProgress(activity);
-        var bodyBattery = _bodyBattery.update(_readBodyBattery());
+        var bodyBattery = _bodyBattery.update(new BodyBatteryHistory());
 
         _drawHeartRate(dc, cx, Activity.getActivityInfo().currentHeartRate);
         _drawGauge(dc, 112, 286, stepsProgress, ORANGE, Metrics.percentText(stepsProgress), "STEPS");
@@ -216,14 +215,5 @@ class MinimalRingsView extends WatchUi.WatchFace {
     private function _activeMinutesProgress(info as ActivityMonitor.Info) as Float? {
         var week = info.activeMinutesWeek;
         return Metrics.ratio(week == null ? null : week.total, info.activeMinutesWeekGoal);
-    }
-
-    //! Newest sensor reading, or null when the history is empty or has a gap.
-    private function _readBodyBattery() as Numeric? {
-        var sample = SensorHistory.getBodyBatteryHistory({
-            :period => 1,
-            :order => SensorHistory.ORDER_NEWEST_FIRST
-        }).next();
-        return sample == null ? null : sample.data;
     }
 }
