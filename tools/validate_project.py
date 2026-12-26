@@ -11,6 +11,8 @@ required = [
     "monkey.jungle",
     "source/MinimalRingsApp.mc",
     "source/MinimalRingsView.mc",
+    "source/Metrics.mc",
+    "source/MetricsTest.mc",
     "resources/strings/strings.xml",
     "resources/settings/properties.xml",
     "resources/settings/settings.xml",
@@ -34,12 +36,14 @@ for rel in ["manifest.xml", "resources/strings/strings.xml", "resources/settings
 
 manifest = (ROOT / "manifest.xml").read_text(encoding="utf-8")
 view = (ROOT / "source/MinimalRingsView.mc").read_text(encoding="utf-8")
+metrics = (ROOT / "source/Metrics.mc").read_text(encoding="utf-8")
 app = (ROOT / "source/MinimalRingsApp.mc").read_text(encoding="utf-8")
 
 checks = {
+    "entry point": 'entry="MinimalRingsApp"' in manifest,
     "fr265 target": 'iq:product id="fr265"' in manifest,
     "watch-face type": 'type="watchface"' in manifest,
-    "API 5.2 floor": 'minSdkVersion="5.2.0"' in manifest,
+    "API 5.2 floor": 'minApiLevel="5.2.0"' in manifest,
     "sensor-history permission": 'id="SensorHistory"' in manifest,
     "app entry class": "class MinimalRingsApp" in app,
     "watch-face view": "extends WatchUi.WatchFace" in view,
@@ -50,14 +54,30 @@ checks = {
     "battery percentage": "getSystemStats().battery" in view,
     "weather": "getCurrentConditions" in view,
     "sleep score": '"SLEEP SCORE"' in view,
+    "empty ring draws no arc": "else if (sweep > 0)" in view and "ARC_CLOCKWISE, 90" in view,
+    "temperature follows unit setting": "temperatureUnits" in view and "UNIT_STATUTE" in metrics,
+    "sleep score is manual only": 'Properties.getValue("SleepScore")' in view
+        and not re.search(r"COMPLICATION_TYPE_SLEEP_SCORE|import Toybox\.Complications", view + metrics),
+    "no legacy getProperty": ".getProperty(" not in view + app,
+    "always-on background is true black": "_lowPower ? Graphics.COLOR_BLACK : BG" in view,
     "always-on mode": "onEnterSleep" in view and "_lowPower" in view,
 }
 for name, passed in checks.items():
     if not passed:
         errors.append(f"failed feature check: {name}")
 
+# A character missing from a bitmap font shows as an empty box on the watch.
+CAPS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+glyphs_needed = {"time": "0123456789:", "large": "0123456789-", "text": "0123456789-%°• " + CAPS, "label": "/ " + CAPS}
+for font, needed in glyphs_needed.items():
+    path = ROOT / f"resources/fonts/{font}.fnt"
+    present = set(re.findall(r"char id=(\d+)", path.read_text(encoding="utf-8"))) if path.is_file() else set()
+    missing = [char for char in needed if str(ord(char)) not in present]
+    if missing or not path.with_suffix(".png").is_file():
+        errors.append(f"font {font}: missing image or characters {missing}")
+
 # Catch common edit mistakes before invoking Monkey C.
-for rel in ["source/MinimalRingsApp.mc", "source/MinimalRingsView.mc"]:
+for rel in [name for name in required if name.endswith(".mc")]:
     text = (ROOT / rel).read_text(encoding="utf-8")
     for opening, closing in [("{", "}"), ("(", ")"), ("[", "]")]:
         if text.count(opening) != text.count(closing):

@@ -1,0 +1,7 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "type": "monkeyc", "request": "launch", "name": "Run on FR265 simulator", "stopAtLaunch": false, "device": "fr265" },
+    { "type": "monkeyc", "request": "launch", "name": "Run unit tests on FR265 simulator", "runTests": true, "device": "fr265" }
+  ]
+}
