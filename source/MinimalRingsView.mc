@@ -30,6 +30,7 @@ class MinimalRingsView extends WatchUi.WatchFace {
     private const RIGHT_EDGE = 345;
 
     private var _lowPower as Boolean = false;
+    private var _bodyBattery as BodyBatteryLevel = new BodyBatteryLevel();
     private var _timeFont as FontResource;
     private var _largeFont as FontResource;
     private var _textFont as FontResource;
@@ -76,7 +77,7 @@ class MinimalRingsView extends WatchUi.WatchFace {
         var activity = ActivityMonitor.getInfo();
         var stepsProgress = Metrics.ratio(activity.steps, activity.stepGoal);
         var activeProgress = _activeMinutesProgress(activity);
-        var bodyBattery = _getBodyBattery();
+        var bodyBattery = _bodyBattery.update(_readBodyBattery());
 
         _drawHeartRate(dc, cx, Activity.getActivityInfo().currentHeartRate);
         _drawGauge(dc, 112, 286, stepsProgress, ORANGE, Metrics.percentText(stepsProgress), "STEPS");
@@ -217,15 +218,12 @@ class MinimalRingsView extends WatchUi.WatchFace {
         return Metrics.ratio(week == null ? null : week.total, info.activeMinutesWeekGoal);
     }
 
-    private function _getBodyBattery() as Number? {
+    //! Newest sensor reading, or null when the history is empty or has a gap.
+    private function _readBodyBattery() as Numeric? {
         var sample = SensorHistory.getBodyBatteryHistory({
             :period => 1,
             :order => SensorHistory.ORDER_NEWEST_FIRST
         }).next();
-        if (sample == null) {
-            return null;
-        }
-        var level = sample.data;
-        return level == null ? null : level.toNumber();
+        return sample == null ? null : sample.data;
     }
 }

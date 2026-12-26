@@ -11,6 +11,8 @@ required = [
     "monkey.jungle",
     "source/MinimalRingsApp.mc",
     "source/MinimalRingsView.mc",
+    "source/BodyBatteryLevel.mc",
+    "source/BodyBatteryLevelTest.mc",
     "source/Metrics.mc",
     "source/MetricsTest.mc",
     "resources/strings/strings.xml",
